@@ -1,5 +1,5 @@
 /* REGRAS DO CAMPING: o mesmo código roda no celular e no servidor do Google. */
-var CONFIG_PADRAO = { nome: 'Camping', diaria: 40, diariaCrianca: 40, idadeCrianca: 12, minimoUma: true,
+var CONFIG_PADRAO = { nome: 'Sítio Tapera', diaria: 40, diariaCrianca: 40, idadeCrianca: 12, minimoUma: true,
   vagas: 0, pixTipo: 'aleatoria', pixChave: '', pixNome: '', pixBanco: '' };
 var VEICULOS = { nenhum: 'Sem veículo', carro: 'Carro', van: 'Van', trailer: 'Trailer', motorhome: 'Motorhome' };
 var VOLTAR = { pago: 'saiu', saiu: 'hospedado', hospedado: 'aceita', recusada: 'pendente', faltou: 'aceita', cancelada: 'pendente' };

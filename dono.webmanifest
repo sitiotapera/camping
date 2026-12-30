@@ -1,12 +1,12 @@
 {
  "id": "./dono.html",
- "name": "Camping: área do dono",
- "short_name": "Camping Dono",
+ "name": "Sítio Tapera: área do dono",
+ "short_name": "Tapera Dono",
  "start_url": "./dono.html",
  "scope": "./",
  "display": "standalone",
- "background_color": "#123d2b",
- "theme_color": "#123d2b",
+ "background_color": "#ffffff",
+ "theme_color": "#1d5e20",
  "lang": "pt-BR",
  "icons": [
   {

@@ -1,12 +1,12 @@
 {
  "id": "./index.html",
- "name": "Reserva de camping",
- "short_name": "Camping",
+ "name": "Sítio Tapera: reservas",
+ "short_name": "Sítio Tapera",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
- "background_color": "#123d2b",
- "theme_color": "#123d2b",
+ "background_color": "#ffffff",
+ "theme_color": "#1d5e20",
  "lang": "pt-BR",
  "icons": [
   {

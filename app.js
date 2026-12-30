@@ -1,7 +1,7 @@
 /* APP DO CAMPING: telas do cliente e do dono. Guarda tudo no celular e envia quando há internet. */
 function iniciarApp(perfil, API) {
   var raiz = document.getElementById('app'), DONO = perfil === 'dono', DEMO = !API, CH = 'camping:' + perfil + (DEMO ? ':demo' : '');
-  var S = { base: { reservas: {}, config: Object.assign({}, CONFIG_PADRAO) }, fila: [], ids: [], token: '', ultimo: 0, backup: '', provisoria: false };
+  var S = { base: { reservas: {}, config: Object.assign({}, CONFIG_PADRAO) }, fila: [], ids: [], token: '', ultimo: 0, backup: '', provisoria: false, avisos: false };
   try { Object.assign(S, JSON.parse(localStorage.getItem(CH) || '{}')); } catch (e) {}
   var aba = 'reservas', periodo = 'mes', online = true, ocupado = false, denovo = false, parado = false, relogio, dlg = null, ultimaTela = '';
 
@@ -87,11 +87,7 @@ function iniciarApp(perfil, API) {
   }
 
   /* ---------- peças de tela ---------- */
-  var CENA = '<svg class="cena" viewBox="0 0 720 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#0c2c1f" d="M0 0h720v240H0z"/><circle cx="590" cy="52" r="25" fill="#ffe9ad"/><g fill="#d4e6da">' +
-    [[60, 40], [140, 74], [230, 28], [330, 62], [430, 30], [500, 84], [680, 96], [290, 104], [24, 100]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.8"/>'; }).join('') +
-    '</g><path fill="#1b5139" d="M0 170 110 92l80 58 110-84 120 92 90-60 100 62 110-50v130H0z"/><g fill="#123d2b">' +
-    [[40, 1.1], [96, .8], [560, .9], [618, 1.2], [680, .85], [200, .7]].map(function (p) { return '<path transform="translate(' + p[0] + ' 214) scale(' + p[1] + ')" d="M0-100 22-62H12L30-30H17L38 0H-38l21-30h-13l18-32h-10z"/>'; }).join('') +
-    '</g><path fill="#0a2419" d="M0 206q360-24 720 0v34H0z"/><path fill="#ffc83d" d="M360 104 452 212H268z"/><path fill="#d99a12" d="M360 104 452 212h-52z"/><path fill="#5a3b05" d="M360 134 386 212h-52z"/><path stroke="#ffe9ad" stroke-width="2" d="m360 104-122 112m122-112 122 112"/></svg>';
+  var LOGO = '<div class="logo"><img src="' + (window.LOGO_APP || 'logo.png') + '" width="648" height="720" alt="Sítio Tapera, pousada e espaço para motorhome e trailer"></div>';
   function rede() {
     var n = S.fila.length, t = DEMO ? 'Demonstração' : !online ? 'Sem conexão' + (n ? ' · ' + pl(n, 'lançamento guardado', 'lançamentos guardados') + ' no celular' : ' · mostrando o que está salvo') : n || ocupado ? 'Enviando…' : S.ultimo ? 'Tudo salvo' : 'Conectando…';
     return '<button class="rede ' + (online ? '' : 'fora') + '" data-a="sinc" aria-label="' + esc(t) + '. Tocar para atualizar"><i></i>' + esc(t) + '</button>';
@@ -182,7 +178,7 @@ function iniciarApp(perfil, API) {
     if (DONO && S.provisoria && !dlg) janelaSenha(true);
   }
   function topo(c) {
-    return '<header class="faixa">' + (DONO ? '' : CENA) + '<div class="dentro"><h1>' + esc(c.nome) + '</h1>' + (DONO ? '' : '<p>Diária por pessoa: ' + rs(c.diaria) + (c.diariaCrianca !== c.diaria ? ' · criança até ' + c.idadeCrianca + ' anos: ' + (c.diariaCrianca ? rs(c.diariaCrianca) : 'não paga') : '') + '</p>') + rede() + '</div></header>';
+    return '<header class="faixa">' + (DONO ? '' : LOGO) + '<div class="dentro">' + (DONO ? '<div class="nome">' + LOGO + '<h1>' + esc(c.nome) + '</h1></div>' : '<h1 class="oculto">' + esc(c.nome) + '</h1>') + (DONO ? '' : '<p>Diária por pessoa: ' + rs(c.diaria) + (c.diariaCrianca !== c.diaria ? ' · criança até ' + c.idadeCrianca + ' anos: ' + (c.diariaCrianca ? rs(c.diariaCrianca) : 'não paga') : '') + '</p>') + rede() + '</div></header>';
   }
   function naFila(id) { return S.fila.some(function (o) { return o.reserva === id; }); }
   var ROT = { pendente: 'Aguardando resposta', aceita: 'Confirmada', recusada: 'Recusada', cancelada: 'Cancelada', faltou: 'Não compareceu', hospedado: 'Hospedado', saiu: 'A pagar', pago: 'Pago' };
@@ -242,11 +238,31 @@ function iniciarApp(perfil, API) {
       '<h2>Pix</h2><label for="cTipo">Tipo de chave</label><select id="cTipo">' + Object.keys(TIPOS_PIX).map(function (x) { return '<option value="' + x + '"' + (x === c.pixTipo ? ' selected' : '') + '>' + TIPOS_PIX[x] + '</option>'; }).join('') + '</select>' +
       campo('cChave', 'Chave Pix', 'text', c.pixChave, 'autocomplete="off" maxlength="77"') + campo('cTitular', 'Nome do titular da conta', 'text', c.pixNome, 'maxlength="60"') + campo('cBanco', 'Banco', 'text', c.pixBanco, 'maxlength="40"') + '<p class="dica">O app só mostra esses dados ao hóspede na hora de pagar. Confira a chave e o nome com atenção.</p><p class="erro" id="erroAjustes" role="alert"></p><div class="acoes"><button class="b cheio">Salvar ajustes</button></div></form>' +
       '<h2>Backup</h2>' + (DEMO ? '<p>Na versão instalada, o Google copia o banco de dados todo dia de madrugada.</p>' + b('zerar', 'Recomeçar a demonstração', '', 'leve') : '<p id="txBackup">' + (S.backup ? 'Último backup: ' + br(S.backup.slice(0, 10)) + ' às ' + S.backup.slice(11) + '.' : 'Nenhum backup feito ainda.') + ' O Google faz um por dia, de madrugada, mesmo com este celular desligado.</p>' + b('backup', 'Fazer backup agora', '', '') +
-      '<h2>Acesso</h2><div class="acoes">' + b('senha', 'Trocar senha', '', 'leve') + b('sair', 'Sair deste celular', '', 'leve') + '</div>');
+      '<h2>Aviso de reserva nova</h2><div id="cxAvisos">' + caixaAvisos() + '</div><h2>Acesso</h2><div class="acoes">' + b('senha', 'Trocar senha', '', 'leve') + b('sair', 'Sair deste celular', '', 'leve') + '</div>');
+  }
+  function caixaAvisos() {
+    var pode = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    if (!pode) return '<p>' + (/iPhone|iPad/.test(navigator.userAgent) ? 'No iPhone, adicione primeiro o app à tela inicial (Safari, Compartilhar, Adicionar à Tela de Início). Depois abra por lá e volte aqui.' : 'Este navegador não mostra avisos. Use o Chrome.') + ' O aviso por e-mail funciona de qualquer forma.</p>';
+    if (Notification.permission === 'denied') return '<p>Os avisos estão bloqueados neste celular. Libere as notificações deste app nas configurações do navegador.</p>';
+    return S.avisos ? '<p>Ligado neste celular. O aviso chega mesmo com o app fechado, quando há internet.</p>' + b('avisoTestar', 'Enviar aviso de teste') : '<p>Receba uma notificação neste celular quando chegar uma pré-reserva, mesmo com o app fechado.</p>' + b('avisoLigar', 'Ativar avisos neste celular', '', 'cheio');
+  }
+  function mostrarAvisos() { var x = document.getElementById('cxAvisos'); if (x) x.innerHTML = caixaAvisos(); }
+  function ligarAvisos(el) {
+    el.disabled = true; el.textContent = 'Ativando…';
+    function certo(r) { if (!r.ok) falha(r.cod === 'ERRO' ? 'O servidor ainda não tem os avisos. Atualize o código no Apps Script.' : r.erro); return r; }
+    return Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') falha('Sem a permissão, o celular não mostra os avisos.');
+      return pedir({ acao: 'avisos', token: S.token, fazer: 'chave' });
+    }).then(certo).then(function (r) {
+      var t = r.chave.replace(/-/g, '+').replace(/_/g, '/'), k = Uint8Array.from(atob(t + '='.repeat((4 - t.length % 4) % 4)), function (x) { return x.charCodeAt(0); });
+      return navigator.serviceWorker.ready.then(function (g) { return g.pushManager.getSubscription().then(function (s) { return s && s.unsubscribe(); }).then(function () { return g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }); }); });
+    }).then(function (s) { return pedir({ acao: 'avisos', token: S.token, fazer: 'ativar', endereco: s.endpoint }); }).then(certo).then(function (r) {
+      S.avisos = true; salvar(); avisar(r.enviados ? 'Avisos ligados. Um aviso de teste deve chegar agora.' : 'Avisos ligados, mas o teste não saiu. Toque em Enviar aviso de teste.');
+    }).catch(function (e) { avisar(e.regra ? e.message : 'Não foi possível ativar agora. Confira a internet e tente de novo.'); }).then(mostrarAvisos);
   }
   function telaEntrar() {
     ultimaTela = 'entrar'; if (raiz.querySelector('#senha')) return;
-    raiz.innerHTML = '<div class="tela"><header class="faixa">' + CENA + '<div class="dentro"><h1>Área do dono</h1><p>Entre com a sua senha. Na primeira vez, use o código de ativação.</p></div></header><main><form id="entrar">' + campo('senha', 'Senha ou código de ativação', 'password', '', 'autocomplete="current-password"') + '<p class="erro" role="alert"></p><div class="acoes"><button class="b cheio">Entrar</button></div></form>' + (S.fila.length ? '<p class="aviso">Há ' + pl(S.fila.length, 'lançamento guardado', 'lançamentos guardados') + ' neste celular. Será enviado assim que você entrar.</p>' : '') + '</main></div>';
+    raiz.innerHTML = '<div class="tela"><header class="faixa">' + LOGO + '<div class="dentro"><h1>Área do dono</h1><p>Entre com a sua senha. Na primeira vez, use o código de ativação.</p></div></header><main><form id="entrar">' + campo('senha', 'Senha ou código de ativação', 'password', '', 'autocomplete="current-password"') + '<p class="erro" role="alert"></p><div class="acoes"><button class="b cheio">Entrar</button></div></form>' + (S.fila.length ? '<p class="aviso">Há ' + pl(S.fila.length, 'lançamento guardado', 'lançamentos guardados') + ' neste celular. Será enviado assim que você entrar.</p>' : '') + '</main></div>';
   }
   function janelaSenha(prim) {
     abrir('<h2>' + (prim ? 'Crie a sua senha' : 'Trocar senha') + '</h2><p>' + (prim ? 'O código de ativação deixa de valer depois disso.' : 'Os outros celulares vão precisar entrar de novo.') + '</p>' + campo('atual', prim ? 'Código de ativação' : 'Senha atual', 'password', '', 'autocomplete="current-password"') + campo('nova', 'Senha nova (6 ou mais caracteres)', 'password', '', 'autocomplete="new-password"') + '<div class="acoes"><button type="button" class="b leve" data-a="fechar">Agora não</button><button class="b cheio">Salvar senha</button></div>', function () {
@@ -296,8 +312,10 @@ function iniciarApp(perfil, API) {
       var d = lerForm(); if ($('#checkin')) d.checkin = $('#checkin').value; if ($('#checkout')) d.checkout = $('#checkout').value; lancar('editar', id, d); fechar(); avisar('Reserva corrigida.');
     });
     if (a === 'backup') { el.disabled = true; el.textContent = 'Fazendo…'; return pedir({ acao: 'backup', token: S.token }).then(function (x) { if (!x.ok) throw 0; S.backup = x.backup; salvar(); avisar('Backup feito.'); }).catch(function () { avisar('Não foi possível agora. Confira a internet.'); }).then(function () { ultimaTela = ''; tela(); }); }
+    if (a === 'avisoLigar') return ligarAvisos(el);
+    if (a === 'avisoTestar') { el.disabled = true; return pedir({ acao: 'avisos', token: S.token, fazer: 'testar' }).then(function (x) { if (x.ok && !x.enviados) { S.avisos = false; salvar(); } avisar(x.ok && x.enviados ? 'Teste enviado. O aviso deve chegar em instantes.' : 'O teste não saiu. Ative os avisos de novo.'); }).catch(function () { avisar('Sem internet. Tente de novo.'); }).then(mostrarAvisos); }
     if (a === 'senha') return janelaSenha(false);
-    if (a === 'sair') return S.fila.length ? avisar('Ainda há lançamentos para enviar. Conecte à internet antes de sair.') : confirmar('Sair deste celular?', 'Os dados continuam no servidor.', 'Sair', function () { try { localStorage.removeItem(CH); } catch (e) {} setTimeout(function () { location.reload(); }, 50); });
+    if (a === 'sair') return S.fila.length ? avisar('Ainda há lançamentos para enviar. Conecte à internet antes de sair.') : confirmar('Sair deste celular?', 'Os dados continuam no servidor.', 'Sair', function () { if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(function (g) { return g.pushManager && g.pushManager.getSubscription(); }).then(function (s) { if (s) s.unsubscribe(); }).catch(function () {}); try { localStorage.removeItem(CH); } catch (e) {} setTimeout(function () { location.reload(); }, 600); });
     if (a === 'zerar') { try { Object.keys(localStorage).forEach(function (k) { if (/^camping:.*demo/.test(k)) localStorage.removeItem(k); }); } catch (e) {} iniciarApp.memoria = null; S.fila = []; S.ids = []; S.base.reservas = {}; ultimaTela = ''; aba = 'reservas'; sincronizar(); }
   }
   function estimar(c) {
