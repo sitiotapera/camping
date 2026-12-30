@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Camping: área do dono</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d2b"><meta name="robots" content="noindex">
+<link rel="manifest" href="dono.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png"><link rel="stylesheet" href="estilo.css"></head>
+<body><div id="app"></div><script src="config.js"></script><script src="regras.js"></script><script src="app.js"></script>
+<script>
+if (!ENDERECO_SERVIDOR) document.body.insertAdjacentHTML('afterbegin', '<p class="demo" style="margin:0">Modo de demonstração: falta colar o endereço do servidor em config.js.</p>');
+iniciarApp('dono', ENDERECO_SERVIDOR);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+</script></body></html>
